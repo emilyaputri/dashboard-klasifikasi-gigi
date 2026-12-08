@@ -1,5 +1,6 @@
 import streamlit as st
 import json
+import textwrap
 import pandas as pd
 import altair as alt
 from html import escape
@@ -13,7 +14,7 @@ st.set_page_config(
     page_title="Dashboard Klasifikasi Perawatan Gigi",
     page_icon=":material/dentistry:",
     layout="wide",
-    initial_sidebar_state="expanded"
+    initial_sidebar_state="auto"
 )
 
 # =====================================================
@@ -135,7 +136,7 @@ def format_persen(nilai):
 
 
 # =====================================================
-# 5. DESAIN GLOBAL DASHBOARD
+# 5. DESAIN GLOBAL DASHBOARD (RESPONSIF)
 # =====================================================
 
 # Palet warna solid (tanpa gradient): hijau cerah
@@ -159,6 +160,8 @@ st.markdown("""
     --ink: #1B2A22;
     --muted: #62736A;
     --line: #D6EEDD;
+    --radius: 12px;
+    --shadow: 0 1px 2px rgba(15,157,75,.06), 0 4px 14px rgba(15,157,75,.07);
 }
 
 /* TIPOGRAFI (font ikon bawaan tidak ditimpa) */
@@ -167,14 +170,33 @@ st.markdown("""
     font-family: 'Inter', -apple-system, 'Segoe UI', sans-serif;
 }
 
+html, body { -webkit-text-size-adjust: 100%; }
+
 .stApp { background: var(--paper); color: var(--ink); }
 [data-testid="stHeader"] { background: transparent; }
 footer { visibility: hidden; }
 
+/* Cegah halaman bergeser ke samping di HP */
+.stApp, [data-testid="stMain"], [data-testid="stAppViewContainer"] {
+    overflow-x: hidden;
+}
+
 .block-container {
     max-width: 1240px;
-    padding: 2.8rem 2.5rem 4rem 2.5rem;
+    padding: 2.6rem 2.5rem 4rem 2.5rem;
 }
+
+/* Rapikan elemen bawaan Streamlit agar tidak melebar di layar kecil */
+[data-testid="stHeadingActionElements"] { display: none; }
+[data-testid="stMarkdownContainer"],
+[data-testid="stCaptionContainer"] { overflow-wrap: anywhere; }
+[data-testid="stAlert"] {
+    border-radius: 10px;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+}
+pre, code { white-space: pre-wrap; word-break: break-word; }
+:focus-visible { outline: 2px solid var(--forest); outline-offset: 2px; }
 
 h1 {
     color: var(--forest) !important;
@@ -182,12 +204,14 @@ h1 {
     font-weight: 700 !important;
     letter-spacing: -0.02em;
     padding-bottom: 0.2rem !important;
+    overflow-wrap: anywhere;
 }
 h2 { color: var(--forest) !important; font-size: 20px !important; }
 h3 {
     color: var(--forest) !important;
     font-size: 16px !important;
     font-weight: 600 !important;
+    overflow-wrap: anywhere;
 }
 hr { border-color: var(--line) !important; margin: 28px 0 !important; }
 
@@ -195,15 +219,18 @@ hr { border-color: var(--line) !important; margin: 28px 0 !important; }
 .topbar {
     display: flex;
     justify-content: space-between;
-    gap: 16px;
+    align-items: center;
+    gap: 6px 16px;
     flex-wrap: wrap;
-    padding-bottom: 12px;
-    margin-bottom: 20px;
-    border-bottom: 1px solid var(--line);
+    padding: 12px 18px;
+    margin-bottom: 22px;
+    background: var(--white);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
     font-size: 12.5px;
     color: var(--muted);
 }
-.topbar { align-items: center; }
 .topbar b {
     color: var(--forest);
     font-weight: 700;
@@ -213,20 +240,30 @@ hr { border-color: var(--line) !important; margin: 28px 0 !important; }
 
 .page-desc { color: var(--muted); font-size: 14px; margin: 0 0 24px 0; }
 
-/* DERET ANGKA UTAMA: satu bidang, dipisah garis tipis */
+/* DERET ANGKA UTAMA: kartu terpisah, otomatis turun baris */
 .stats {
     display: flex;
     flex-wrap: wrap;
-    background: var(--white);
-    border: 1px solid var(--line);
-    border-radius: 8px;
+    gap: 12px;
     margin: 4px 0 8px 0;
-    overflow: hidden;
 }
 .stat {
+    position: relative;
     flex: 1 1 170px;
-    padding: 18px 22px;
-    box-shadow: 1px 0 0 var(--line), 0 1px 0 var(--line);
+    min-width: 0;
+    padding: 16px 20px;
+    background: var(--white);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+}
+.stat::before {
+    content: "";
+    position: absolute;
+    left: 0; top: 14px; bottom: 14px;
+    width: 3px;
+    border-radius: 0 3px 3px 0;
+    background: var(--forest);
 }
 .stat-label { color: var(--muted); font-size: 12.5px; }
 .stat-value {
@@ -236,14 +273,7 @@ hr { border-color: var(--line) !important; margin: 28px 0 !important; }
     letter-spacing: -0.02em;
     font-variant-numeric: tabular-nums;
     margin-top: 4px;
-}
-.stat:first-child .stat-value::after {
-    content: "";
-    display: block;
-    width: 24px;
-    height: 3px;
-    background: var(--mustard);
-    margin-top: 6px;
+    overflow-wrap: anywhere;
 }
 
 /* DAFTAR DEFINISI */
@@ -256,6 +286,7 @@ hr { border-color: var(--line) !important; margin: 28px 0 !important; }
     border-bottom: 1px solid var(--line);
     font-size: 14px;
 }
+.row span { min-width: 0; overflow-wrap: anywhere; }
 .row span:first-child { color: var(--muted); }
 .row span:last-child { color: var(--ink); font-weight: 500; }
 
@@ -273,8 +304,6 @@ hr { border-color: var(--line) !important; margin: 28px 0 !important; }
 [data-testid="stSidebar"] {
     background: var(--forest);
     border-right: 1px solid var(--forest-dark);
-    min-width: 280px;
-    max-width: 280px;
 }
 [data-testid="stSidebar"] > div:first-child {
     background: var(--forest);
@@ -289,6 +318,10 @@ hr { border-color: var(--line) !important; margin: 28px 0 !important; }
     border-color: rgba(255,255,255,0.20) !important;
     margin: 14px 0 !important;
 }
+/* Tombol tutup/buka sidebar tetap terlihat di atas hijau */
+[data-testid="stSidebarCollapseButton"] button,
+[data-testid="stSidebarCollapseButton"] svg,
+[data-testid="stSidebarHeader"] svg { color: #FFFFFF !important; }
 
 /* Merek / logo */
 .brand {
@@ -333,7 +366,7 @@ hr { border-color: var(--line) !important; margin: 28px 0 !important; }
 }
 [data-testid="stSidebar"] [class*="st-key-nav_"] button {
     width: 100%;
-    min-height: 44px;
+    min-height: 44px;              /* ukuran sentuh nyaman di HP */
     justify-content: flex-start;
     text-align: left;
     padding: 8px 14px;
@@ -407,7 +440,7 @@ hr { border-color: var(--line) !important; margin: 28px 0 !important; }
 /* Tombol logout */
 [data-testid="stSidebar"] .st-key-logout { margin-top: 10px; }
 [data-testid="stSidebar"] .st-key-logout button {
-    min-height: 42px;
+    min-height: 44px;
     background: transparent;
     border: 1px solid rgba(255,255,255,0.60);
     border-radius: 8px;
@@ -438,7 +471,8 @@ hr { border-color: var(--line) !important; margin: 28px 0 !important; }
 [data-testid="stForm"] {
     background: var(--white);
     border: 1px solid var(--line);
-    border-radius: 8px;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
     padding: 24px;
 }
 .stButton > button,
@@ -446,7 +480,7 @@ hr { border-color: var(--line) !important; margin: 28px 0 !important; }
 .stFormSubmitButton > button {
     border-radius: 6px;
     font-weight: 600;
-    min-height: 40px;
+    min-height: 44px;
 }
 .stFormSubmitButton > button,
 .stDownloadButton > button {
@@ -463,26 +497,57 @@ hr { border-color: var(--line) !important; margin: 28px 0 !important; }
     color: var(--white);
 }
 
+/* Input: 16px agar iOS tidak otomatis zoom saat diketik */
+.stTextInput input,
+.stSelectbox [data-baseweb="select"] > div {
+    font-size: 16px;
+    min-height: 44px;
+}
+
 /* TABEL DAN GAMBAR */
 [data-testid="stDataFrame"] {
     background: var(--white);
     border: 1px solid var(--line);
-    border-radius: 8px;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
     overflow: hidden;
+    max-width: 100%;
 }
 [data-testid="stImage"] img {
     background: var(--white);
     border: 1px solid var(--line);
-    border-radius: 8px;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
     padding: 12px;
+    max-width: 100%;
+    height: auto;
 }
 
+/* Grafik Altair/Vega tidak boleh melebihi layar */
+[data-testid="stVegaLiteChart"],
+[data-testid="stArrowVegaLiteChart"] {
+    background: var(--white);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 12px;
+    max-width: 100%;
+    overflow-x: auto;
+}
+
+.login-mark {
+    width: 56px; height: 56px;
+    margin: 8vh auto 14px auto;
+    border-radius: 14px;
+    background: var(--forest);
+    border-bottom: 4px solid var(--mustard);
+    display: flex; align-items: center; justify-content: center;
+}
 .login-title {
     text-align: center;
     color: var(--forest);
     font-size: 24px;
     font-weight: 700;
-    margin-top: 8vh;
 }
 .login-sub {
     text-align: center;
@@ -491,9 +556,163 @@ hr { border-color: var(--line) !important; margin: 28px 0 !important; }
     margin-bottom: 20px;
 }
 
-@media (max-width: 640px) {
-    .block-container { padding: 2.5rem 1rem 3rem 1rem; }
-    .row { grid-template-columns: 1fr; gap: 2px; }
+/* =================================================
+   RESPONSIF
+   ================================================= */
+
+/* Desktop: lebar sidebar tetap */
+@media (min-width: 769px) {
+    .st-key-nav_toggle { display: none; }
+    [data-testid="stSidebar"] {
+        min-width: 280px;
+        max-width: 280px;
+    }
+}
+
+.st-key-hamburger, .st-key-scrim { display: none; }
+
+/* Tablet: ruang tepi lebih kecil */
+@media (max-width: 1024px) {
+    .block-container { padding: 2.4rem 1.5rem 3rem 1.5rem; }
+}
+
+/* Tablet dan HP: kolom ditumpuk ke bawah */
+@media (max-width: 768px) {
+    .block-container { padding: 3rem 0.9rem 3rem 0.9rem; }
+
+    [data-testid="stHorizontalBlock"] {
+        flex-wrap: wrap !important;
+        gap: 0.75rem !important;
+    }
+    [data-testid="stHorizontalBlock"] > [data-testid="stColumn"],
+    [data-testid="stHorizontalBlock"] > [data-testid="column"] {
+        flex: 1 1 100% !important;
+        min-width: 100% !important;
+        width: 100% !important;
+    }
+
+    h1 { font-size: 22px !important; }
+    h2 { font-size: 18px !important; }
+    h3 { font-size: 15px !important; }
+    hr { margin: 20px 0 !important; }
+
+    .topbar { margin-bottom: 14px; }
+    .topbar b { font-size: 16px; line-height: 1.3; }
+    .page-desc { font-size: 13px; margin-bottom: 16px; }
+
+    /* Angka utama: dua per baris */
+    .stats { gap: 10px; }
+    .stat { flex: 1 1 calc(50% - 5px); padding: 14px 14px 14px 18px; }
+    .stat-value { font-size: 20px; }
+    .topbar { padding: 10px 14px; }
+    [data-testid="stVegaLiteChart"],
+    [data-testid="stArrowVegaLiteChart"] { padding: 8px; }
+
+    .row { grid-template-columns: 1fr; gap: 2px; padding: 11px 0; }
+
+    [data-testid="stForm"] { padding: 16px; }
+    .login-mark { margin-top: 4vh; }
+    .login-title { font-size: 22px; }
+
+    /* -------------------------------------------------
+       SIDEBAR DI HP: drawer dari kiri.
+       Tertutup = di luar layar, isi halaman selebar layar.
+       ------------------------------------------------- */
+    [data-testid="stSidebar"] {
+        position: fixed !important;
+        top: 0; left: 0; bottom: 0;
+        height: 100vh !important;
+        height: 100dvh !important;
+        width: min(300px, 84vw) !important;
+        min-width: min(300px, 84vw) !important;
+        max-width: min(300px, 84vw) !important;
+        transform: translateX(-105%) !important;
+        visibility: hidden !important;
+        transition: transform 0.25s ease, visibility 0s linear 0.25s;
+        z-index: 1000001;
+        overflow: hidden;
+    }
+    [data-testid="stSidebar"] > div:first-child { width: 100% !important; }
+    [data-testid="stSidebarContent"] {
+        overflow-y: auto;
+        overflow-x: hidden;
+        padding-bottom: 2rem;
+    }
+
+    /* Tombol bawaan Streamlit untuk buka/tutup tidak dipakai di HP */
+    [data-testid="stSidebarCollapseButton"],
+    [data-testid="stSidebarHeader"],
+    [data-testid="stExpandSidebarButton"],
+    [data-testid="collapsedControl"] { display: none !important; }
+
+    /* Header transparan jangan menghalangi ketukan */
+    [data-testid="stHeader"] { pointer-events: none; }
+    [data-testid="stToolbar"] { pointer-events: auto; }
+
+    /* Tombol hamburger melayang di kiri atas */
+    .st-key-hamburger {
+        display: block;
+        position: fixed;
+        top: 10px; left: 10px;
+        width: 44px !important;
+        z-index: 999999;
+    }
+    .st-key-hamburger button {
+        width: 44px;
+        height: 44px;
+        min-height: 44px;
+        padding: 0;
+        justify-content: center;
+        background: var(--white);
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        box-shadow: var(--shadow);
+        color: var(--forest);
+    }
+    .st-key-hamburger button p { display: none; }
+    .st-key-hamburger button span,
+    .st-key-hamburger button svg { color: var(--forest); }
+
+    /* Latar gelap di belakang drawer; ketuk untuk menutup */
+    .st-key-scrim {
+        display: block;
+        position: fixed;
+        inset: 0;
+        width: 100vw !important;
+        height: 100vh;
+        height: 100dvh;
+        margin: 0;
+        z-index: 1000000;
+        background: rgba(11, 30, 20, 0.55);
+        animation: scrim-in 0.2s ease;
+    }
+    .st-key-scrim div { width: 100%; height: 100%; }
+    .st-key-scrim button {
+        width: 100%;
+        height: 100%;
+        min-height: 100%;
+        opacity: 0;
+        background: transparent;
+        border: 0;
+        border-radius: 0;
+        box-shadow: none;
+    }
+    @keyframes scrim-in { from { opacity: 0; } to { opacity: 1; } }
+
+    /* Beri ruang agar judul tidak tertutup tombol hamburger */
+    .block-container { padding-top: 4.4rem; }
+}
+
+/* HP kecil */
+@media (max-width: 400px) {
+    .block-container { padding: 3rem 0.7rem 2.5rem 0.7rem; }
+    .stat-value { font-size: 18px; }
+    .stat-label { font-size: 12px; }
+}
+
+/* Hormati pengguna yang mematikan animasi */
+@media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; animation: none !important; }
 }
 </style>
 """, unsafe_allow_html=True)
@@ -548,7 +767,11 @@ def grafik_batang(seri, judul_nilai, format_nilai):
 
     data = pd.DataFrame(
         {
-            "Label": seri.index.astype(str),
+            "Asli": seri.index.astype(str),
+            "Label": [
+                "\n".join(textwrap.wrap(str(x), 20)) or str(x)
+                for x in seri.index
+            ],
             "Nilai": seri.values
         }
     )
@@ -558,17 +781,19 @@ def grafik_batang(seri, judul_nilai, format_nilai):
             "Label:N",
             sort=None,
             title=None,
-            axis=alt.Axis(labelLimit=220)
+            # label dibungkus (maks 20 huruf per baris) agar muat di HP
+            axis=alt.Axis(labelLimit=120, labelFontSize=11)
         ),
         x=alt.X(
             "Nilai:Q",
             title=judul_nilai,
             scale=alt.Scale(
-                domain=[0, float(data["Nilai"].max() or 1) * 1.12]
-            )
+                domain=[0, float(data["Nilai"].max() or 1) * 1.2]
+            ),
+            axis=alt.Axis(tickCount=4)
         ),
         tooltip=[
-            alt.Tooltip("Label:N", title="Kategori"),
+            alt.Tooltip("Asli:N", title="Kategori"),
             alt.Tooltip(
                 "Nilai:Q",
                 title=judul_nilai,
@@ -587,10 +812,20 @@ def grafik_batang(seri, judul_nilai, format_nilai):
         text=alt.Text("Nilai:Q", format=format_nilai)
     )
 
-    st.altair_chart(
-        (batang + angka).properties(height=alt.Step(36)),
-        use_container_width=True
+    grafik = (
+        (batang + angka)
+        .properties(height=alt.Step(36))
+        .configure_view(strokeWidth=0)
+        .configure_axis(
+            labelColor="#62736A",
+            titleColor="#62736A",
+            gridColor="#E3F8EA",
+            domainColor="#D6EEDD",
+            tickColor="#D6EEDD"
+        )
     )
+
+    st.altair_chart(grafik, use_container_width=True)
 
 
 # =====================================================
@@ -613,6 +848,16 @@ if not st.session_state.login:
     with tengah:
 
         st.markdown(
+            "<div class='login-mark'>"
+            "<svg viewBox='0 0 24 24' width='30' height='30' "
+            "fill='#FFFFFF' xmlns='http://www.w3.org/2000/svg'>"
+            "<path d='M12 5.5c-1.2-1.1-2.6-1.5-4-1.5-2.3 0-4 1.8-4 4.4 "
+            "0 2 .8 3.4 1.4 5.2.6 1.8.7 3.7 1.1 5.1.3 1 1 1.8 1.9 1.8 "
+            "1.2 0 1.6-1.1 1.9-2.4.3-1.4.6-2.9 1.7-2.9s1.4 1.5 1.7 2.9"
+            "c.3 1.3.7 2.4 1.9 2.4.9 0 1.6-.8 1.9-1.8.4-1.4.5-3.3 "
+            "1.1-5.1.6-1.8 1.4-3.2 1.4-5.2C20 5.8 18.3 4 16 4"
+            "c-1.4 0-2.8.4-4 1.5z'/>"
+            "</svg></div>"
             "<div class='login-title'>Login Dashboard</div>"
             "<div class='login-sub'>"
             "Klasifikasi Tindakan Perawatan Gigi"
@@ -676,8 +921,70 @@ if not st.session_state.login:
 
 else:
     # -------------------------------------------------
-    # SIDEBAR
+    # DRAWER MENU DI HP
     # -------------------------------------------------
+
+    if "menu" not in st.session_state:
+
+        st.session_state.menu = "Dashboard"
+
+    if "sidebar_hp" not in st.session_state:
+
+        st.session_state.sidebar_hp = False
+
+    def pilih_menu(nama):
+
+        st.session_state.menu = nama
+        st.session_state.sidebar_hp = False   # tutup otomatis
+
+    def buka_sidebar_hp():
+
+        st.session_state.sidebar_hp = True
+
+    def tutup_sidebar_hp():
+
+        st.session_state.sidebar_hp = False
+
+    if st.session_state.sidebar_hp:
+
+        # Drawer terbuka: geser masuk + latar gelap (ketuk untuk menutup)
+        st.markdown("""
+        <style>
+        @media (max-width: 768px) {
+            [data-testid="stSidebar"] {
+                transform: none !important;
+                visibility: visible !important;
+                box-shadow: 8px 0 28px rgba(0,0,0,0.35);
+                transition: transform 0.25s ease, visibility 0s;
+            }
+        }
+        </style>
+        """, unsafe_allow_html=True)
+
+        st.button(
+            "Tutup menu",
+            key="scrim",
+            on_click=tutup_sidebar_hp
+        )
+
+    else:
+
+        st.button(
+            "Menu",
+            key="hamburger",
+            icon=":material/menu:",
+            help="Buka menu",
+            on_click=buka_sidebar_hp
+        )
+
+    # Tombol tutup di dalam drawer (tidak tampil di laptop)
+    st.sidebar.button(
+        "Tutup menu",
+        key="nav_toggle",
+        icon=":material/close:",
+        on_click=tutup_sidebar_hp,
+        use_container_width=True
+    )
 
     st.sidebar.markdown(
         "<div class='brand'>"
@@ -715,20 +1022,13 @@ else:
         "Hasil Klasifikasi": ":material/table_rows:"
     }
 
-    if "menu" not in st.session_state:
-
-        st.session_state.menu = "Dashboard"
-
-    def pilih_menu(nama):
-
-        st.session_state.menu = nama
-
     for nomor, (nama, ikon) in enumerate(ikon_menu.items()):
 
         st.sidebar.button(
             nama,
             key=f"nav_{nomor}",
             icon=ikon,
+            help=nama,
             type=(
                 "primary"
                 if st.session_state.menu == nama
@@ -760,11 +1060,13 @@ else:
         "Keluar (Logout)",
         key="logout",
         icon=":material/logout:",
+        help="Keluar (Logout)",
         use_container_width=True
     ):
 
         st.session_state.login = False
         st.session_state.menu = "Dashboard"
+        st.session_state.sidebar_hp = False
         st.rerun()
 
     st.sidebar.markdown(
@@ -1190,6 +1492,11 @@ else:
                     "XGBoost + SMOTENC"
                 ),
                 use_container_width=True
+            )
+
+            st.caption(
+                "Di HP, ketuk ikon layar penuh di pojok gambar "
+                "untuk memperbesar."
             )
 
         else:
