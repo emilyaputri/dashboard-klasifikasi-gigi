@@ -1,4 +1,5 @@
 import streamlit as st
+import streamlit.components.v1 as components
 import json
 import pandas as pd
 import altair as alt
@@ -13,7 +14,7 @@ st.set_page_config(
     page_title="Dashboard Klasifikasi Perawatan Gigi",
     page_icon=":material/dentistry:",
     layout="wide",
-    initial_sidebar_state="expanded"
+    initial_sidebar_state="auto"   # HP: sidebar tertutup, desktop: terbuka
 )
 
 # =====================================================
@@ -135,7 +136,7 @@ def format_persen(nilai):
 
 
 # =====================================================
-# 5. DESAIN GLOBAL DASHBOARD
+# 5. DESAIN GLOBAL DASHBOARD (RESPONSIF)
 # =====================================================
 
 # Palet warna solid (tanpa gradient): hijau cerah
@@ -167,9 +168,16 @@ st.markdown("""
     font-family: 'Inter', -apple-system, 'Segoe UI', sans-serif;
 }
 
+html, body { -webkit-text-size-adjust: 100%; }
+
 .stApp { background: var(--paper); color: var(--ink); }
 [data-testid="stHeader"] { background: transparent; }
 footer { visibility: hidden; }
+
+/* Cegah halaman bergeser ke samping di HP */
+.stApp, [data-testid="stMain"], [data-testid="stAppViewContainer"] {
+    overflow-x: hidden;
+}
 
 .block-container {
     max-width: 1240px;
@@ -182,12 +190,14 @@ h1 {
     font-weight: 700 !important;
     letter-spacing: -0.02em;
     padding-bottom: 0.2rem !important;
+    overflow-wrap: anywhere;
 }
 h2 { color: var(--forest) !important; font-size: 20px !important; }
 h3 {
     color: var(--forest) !important;
     font-size: 16px !important;
     font-weight: 600 !important;
+    overflow-wrap: anywhere;
 }
 hr { border-color: var(--line) !important; margin: 28px 0 !important; }
 
@@ -195,7 +205,8 @@ hr { border-color: var(--line) !important; margin: 28px 0 !important; }
 .topbar {
     display: flex;
     justify-content: space-between;
-    gap: 16px;
+    align-items: center;
+    gap: 6px 16px;
     flex-wrap: wrap;
     padding-bottom: 12px;
     margin-bottom: 20px;
@@ -203,7 +214,6 @@ hr { border-color: var(--line) !important; margin: 28px 0 !important; }
     font-size: 12.5px;
     color: var(--muted);
 }
-.topbar { align-items: center; }
 .topbar b {
     color: var(--forest);
     font-weight: 700;
@@ -225,6 +235,7 @@ hr { border-color: var(--line) !important; margin: 28px 0 !important; }
 }
 .stat {
     flex: 1 1 170px;
+    min-width: 0;
     padding: 18px 22px;
     box-shadow: 1px 0 0 var(--line), 0 1px 0 var(--line);
 }
@@ -236,6 +247,7 @@ hr { border-color: var(--line) !important; margin: 28px 0 !important; }
     letter-spacing: -0.02em;
     font-variant-numeric: tabular-nums;
     margin-top: 4px;
+    overflow-wrap: anywhere;
 }
 .stat:first-child .stat-value::after {
     content: "";
@@ -256,6 +268,7 @@ hr { border-color: var(--line) !important; margin: 28px 0 !important; }
     border-bottom: 1px solid var(--line);
     font-size: 14px;
 }
+.row span { min-width: 0; overflow-wrap: anywhere; }
 .row span:first-child { color: var(--muted); }
 .row span:last-child { color: var(--ink); font-weight: 500; }
 
@@ -273,8 +286,6 @@ hr { border-color: var(--line) !important; margin: 28px 0 !important; }
 [data-testid="stSidebar"] {
     background: var(--forest);
     border-right: 1px solid var(--forest-dark);
-    min-width: 280px;
-    max-width: 280px;
 }
 [data-testid="stSidebar"] > div:first-child {
     background: var(--forest);
@@ -289,6 +300,10 @@ hr { border-color: var(--line) !important; margin: 28px 0 !important; }
     border-color: rgba(255,255,255,0.20) !important;
     margin: 14px 0 !important;
 }
+/* Tombol tutup/buka sidebar tetap terlihat di atas hijau */
+[data-testid="stSidebarCollapseButton"] button,
+[data-testid="stSidebarCollapseButton"] svg,
+[data-testid="stSidebarHeader"] svg { color: #FFFFFF !important; }
 
 /* Merek / logo */
 .brand {
@@ -333,7 +348,7 @@ hr { border-color: var(--line) !important; margin: 28px 0 !important; }
 }
 [data-testid="stSidebar"] [class*="st-key-nav_"] button {
     width: 100%;
-    min-height: 44px;
+    min-height: 44px;              /* ukuran sentuh nyaman di HP */
     justify-content: flex-start;
     text-align: left;
     padding: 8px 14px;
@@ -407,7 +422,7 @@ hr { border-color: var(--line) !important; margin: 28px 0 !important; }
 /* Tombol logout */
 [data-testid="stSidebar"] .st-key-logout { margin-top: 10px; }
 [data-testid="stSidebar"] .st-key-logout button {
-    min-height: 42px;
+    min-height: 44px;
     background: transparent;
     border: 1px solid rgba(255,255,255,0.60);
     border-radius: 8px;
@@ -446,7 +461,7 @@ hr { border-color: var(--line) !important; margin: 28px 0 !important; }
 .stFormSubmitButton > button {
     border-radius: 6px;
     font-weight: 600;
-    min-height: 40px;
+    min-height: 44px;
 }
 .stFormSubmitButton > button,
 .stDownloadButton > button {
@@ -463,6 +478,13 @@ hr { border-color: var(--line) !important; margin: 28px 0 !important; }
     color: var(--white);
 }
 
+/* Input: 16px agar iOS tidak otomatis zoom saat diketik */
+.stTextInput input,
+.stSelectbox [data-baseweb="select"] > div {
+    font-size: 16px;
+    min-height: 44px;
+}
+
 /* TABEL DAN GAMBAR */
 [data-testid="stDataFrame"] {
     background: var(--white);
@@ -475,6 +497,15 @@ hr { border-color: var(--line) !important; margin: 28px 0 !important; }
     border: 1px solid var(--line);
     border-radius: 8px;
     padding: 12px;
+    max-width: 100%;
+    height: auto;
+}
+
+/* Grafik Altair/Vega tidak boleh melebihi layar */
+[data-testid="stVegaLiteChart"],
+[data-testid="stArrowVegaLiteChart"] {
+    max-width: 100%;
+    overflow-x: auto;
 }
 
 .login-title {
@@ -491,9 +522,67 @@ hr { border-color: var(--line) !important; margin: 28px 0 !important; }
     margin-bottom: 20px;
 }
 
-@media (max-width: 640px) {
-    .block-container { padding: 2.5rem 1rem 3rem 1rem; }
-    .row { grid-template-columns: 1fr; gap: 2px; }
+/* =================================================
+   RESPONSIF
+   ================================================= */
+
+/* Desktop: lebar sidebar tetap */
+@media (min-width: 769px) {
+    [data-testid="stSidebar"] {
+        min-width: 280px;
+        max-width: 280px;
+    }
+}
+
+/* Tablet dan HP: kolom ditumpuk ke bawah */
+@media (max-width: 768px) {
+    .block-container { padding: 3rem 1.1rem 3rem 1.1rem; }
+
+    [data-testid="stHorizontalBlock"] {
+        flex-wrap: wrap !important;
+        gap: 0.75rem !important;
+    }
+    [data-testid="stHorizontalBlock"] > [data-testid="stColumn"],
+    [data-testid="stHorizontalBlock"] > [data-testid="column"] {
+        flex: 1 1 100% !important;
+        min-width: 100% !important;
+        width: 100% !important;
+    }
+
+    /* Sidebar menutupi layar sebagian, jangan melebihi lebar HP */
+    [data-testid="stSidebar"] {
+        max-width: 86vw;
+    }
+
+    h1 { font-size: 22px !important; }
+    h2 { font-size: 18px !important; }
+    h3 { font-size: 15px !important; }
+    hr { margin: 20px 0 !important; }
+
+    .topbar { margin-bottom: 14px; }
+    .topbar b { font-size: 16px; line-height: 1.3; }
+    .page-desc { font-size: 13px; margin-bottom: 16px; }
+
+    /* Angka utama: dua per baris */
+    .stat { flex: 1 1 45%; padding: 14px 16px; }
+    .stat-value { font-size: 22px; }
+
+    .row { grid-template-columns: 1fr; gap: 2px; padding: 11px 0; }
+
+    [data-testid="stForm"] { padding: 16px; }
+    .login-title { margin-top: 4vh; font-size: 22px; }
+}
+
+/* HP kecil */
+@media (max-width: 400px) {
+    .block-container { padding: 3rem 0.8rem 2.5rem 0.8rem; }
+    .stat-value { font-size: 20px; }
+    .stat-label { font-size: 12px; }
+}
+
+/* Hormati pengguna yang mematikan animasi */
+@media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; animation: none !important; }
 }
 </style>
 """, unsafe_allow_html=True)
@@ -558,14 +647,16 @@ def grafik_batang(seri, judul_nilai, format_nilai):
             "Label:N",
             sort=None,
             title=None,
-            axis=alt.Axis(labelLimit=220)
+            # label dibatasi agar tidak memakan lebar layar HP
+            axis=alt.Axis(labelLimit=140, labelFontSize=11)
         ),
         x=alt.X(
             "Nilai:Q",
             title=judul_nilai,
             scale=alt.Scale(
-                domain=[0, float(data["Nilai"].max() or 1) * 1.12]
-            )
+                domain=[0, float(data["Nilai"].max() or 1) * 1.2]
+            ),
+            axis=alt.Axis(tickCount=4)
         ),
         tooltip=[
             alt.Tooltip("Label:N", title="Kategori"),
@@ -590,6 +681,42 @@ def grafik_batang(seri, judul_nilai, format_nilai):
     st.altair_chart(
         (batang + angka).properties(height=alt.Step(36)),
         use_container_width=True
+    )
+
+
+def tutup_sidebar_di_hp():
+    """
+    Di HP, sidebar menutupi layar. Skrip kecil ini menutupnya
+    otomatis setelah menu dipilih. Dipasang sekali saja.
+    """
+
+    components.html(
+        """
+        <script>
+        (function () {
+            const p = window.parent;
+            if (!p || p.__navCloseAttached) return;
+            p.__navCloseAttached = true;
+
+            p.document.addEventListener("click", function (e) {
+                if (p.innerWidth > 768) return;
+                if (!e.target.closest('[class*="st-key-nav_"]')) return;
+
+                setTimeout(function () {
+                    const btn =
+                        p.document.querySelector(
+                            '[data-testid="stSidebarCollapseButton"] button'
+                        ) ||
+                        p.document.querySelector(
+                            '[data-testid="stSidebarCollapseButton"]'
+                        );
+                    if (btn) btn.click();
+                }, 150);
+            });
+        })();
+        </script>
+        """,
+        height=0
     )
 
 
@@ -771,6 +898,9 @@ else:
         "<div class='side-foot'>XGBoost + SMOTENC + SHAP</div>",
         unsafe_allow_html=True
     )
+
+    # Tutup sidebar otomatis di HP setelah memilih menu
+    tutup_sidebar_di_hp()
 
     # -------------------------------------------------
     # HEADER UTAMA
@@ -1190,6 +1320,11 @@ else:
                     "XGBoost + SMOTENC"
                 ),
                 use_container_width=True
+            )
+
+            st.caption(
+                "Di HP, ketuk ikon layar penuh di pojok gambar "
+                "untuk memperbesar."
             )
 
         else:
