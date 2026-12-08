@@ -160,6 +160,8 @@ st.markdown("""
     --ink: #1B2A22;
     --muted: #62736A;
     --line: #D6EEDD;
+    --radius: 12px;
+    --shadow: 0 1px 2px rgba(15,157,75,.06), 0 4px 14px rgba(15,157,75,.07);
 }
 
 /* TIPOGRAFI (font ikon bawaan tidak ditimpa) */
@@ -181,8 +183,20 @@ footer { visibility: hidden; }
 
 .block-container {
     max-width: 1240px;
-    padding: 2.8rem 2.5rem 4rem 2.5rem;
+    padding: 2.6rem 2.5rem 4rem 2.5rem;
 }
+
+/* Rapikan elemen bawaan Streamlit agar tidak melebar di layar kecil */
+[data-testid="stHeadingActionElements"] { display: none; }
+[data-testid="stMarkdownContainer"],
+[data-testid="stCaptionContainer"] { overflow-wrap: anywhere; }
+[data-testid="stAlert"] {
+    border-radius: 10px;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+}
+pre, code { white-space: pre-wrap; word-break: break-word; }
+:focus-visible { outline: 2px solid var(--forest); outline-offset: 2px; }
 
 h1 {
     color: var(--forest) !important;
@@ -208,9 +222,12 @@ hr { border-color: var(--line) !important; margin: 28px 0 !important; }
     align-items: center;
     gap: 6px 16px;
     flex-wrap: wrap;
-    padding-bottom: 12px;
-    margin-bottom: 20px;
-    border-bottom: 1px solid var(--line);
+    padding: 12px 18px;
+    margin-bottom: 22px;
+    background: var(--white);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
     font-size: 12.5px;
     color: var(--muted);
 }
@@ -223,21 +240,30 @@ hr { border-color: var(--line) !important; margin: 28px 0 !important; }
 
 .page-desc { color: var(--muted); font-size: 14px; margin: 0 0 24px 0; }
 
-/* DERET ANGKA UTAMA: satu bidang, dipisah garis tipis */
+/* DERET ANGKA UTAMA: kartu terpisah, otomatis turun baris */
 .stats {
     display: flex;
     flex-wrap: wrap;
-    background: var(--white);
-    border: 1px solid var(--line);
-    border-radius: 8px;
+    gap: 12px;
     margin: 4px 0 8px 0;
-    overflow: hidden;
 }
 .stat {
+    position: relative;
     flex: 1 1 170px;
     min-width: 0;
-    padding: 18px 22px;
-    box-shadow: 1px 0 0 var(--line), 0 1px 0 var(--line);
+    padding: 16px 20px;
+    background: var(--white);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+}
+.stat::before {
+    content: "";
+    position: absolute;
+    left: 0; top: 14px; bottom: 14px;
+    width: 3px;
+    border-radius: 0 3px 3px 0;
+    background: var(--forest);
 }
 .stat-label { color: var(--muted); font-size: 12.5px; }
 .stat-value {
@@ -248,14 +274,6 @@ hr { border-color: var(--line) !important; margin: 28px 0 !important; }
     font-variant-numeric: tabular-nums;
     margin-top: 4px;
     overflow-wrap: anywhere;
-}
-.stat:first-child .stat-value::after {
-    content: "";
-    display: block;
-    width: 24px;
-    height: 3px;
-    background: var(--mustard);
-    margin-top: 6px;
 }
 
 /* DAFTAR DEFINISI */
@@ -453,7 +471,8 @@ hr { border-color: var(--line) !important; margin: 28px 0 !important; }
 [data-testid="stForm"] {
     background: var(--white);
     border: 1px solid var(--line);
-    border-radius: 8px;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
     padding: 24px;
 }
 .stButton > button,
@@ -489,13 +508,16 @@ hr { border-color: var(--line) !important; margin: 28px 0 !important; }
 [data-testid="stDataFrame"] {
     background: var(--white);
     border: 1px solid var(--line);
-    border-radius: 8px;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
     overflow: hidden;
+    max-width: 100%;
 }
 [data-testid="stImage"] img {
     background: var(--white);
     border: 1px solid var(--line);
-    border-radius: 8px;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
     padding: 12px;
     max-width: 100%;
     height: auto;
@@ -504,16 +526,28 @@ hr { border-color: var(--line) !important; margin: 28px 0 !important; }
 /* Grafik Altair/Vega tidak boleh melebihi layar */
 [data-testid="stVegaLiteChart"],
 [data-testid="stArrowVegaLiteChart"] {
+    background: var(--white);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 12px;
     max-width: 100%;
     overflow-x: auto;
 }
 
+.login-mark {
+    width: 56px; height: 56px;
+    margin: 8vh auto 14px auto;
+    border-radius: 14px;
+    background: var(--forest);
+    border-bottom: 4px solid var(--mustard);
+    display: flex; align-items: center; justify-content: center;
+}
 .login-title {
     text-align: center;
     color: var(--forest);
     font-size: 24px;
     font-weight: 700;
-    margin-top: 8vh;
 }
 .login-sub {
     text-align: center;
@@ -534,9 +568,14 @@ hr { border-color: var(--line) !important; margin: 28px 0 !important; }
     }
 }
 
+/* Tablet: ruang tepi lebih kecil */
+@media (max-width: 1024px) {
+    .block-container { padding: 2.4rem 1.5rem 3rem 1.5rem; }
+}
+
 /* Tablet dan HP: kolom ditumpuk ke bawah */
 @media (max-width: 768px) {
-    .block-container { padding: 3rem 0.9rem 3rem 4.4rem; }
+    .block-container { padding: 3rem 0.9rem 3rem 0.9rem; }
 
     [data-testid="stHorizontalBlock"] {
         flex-wrap: wrap !important;
@@ -559,13 +598,18 @@ hr { border-color: var(--line) !important; margin: 28px 0 !important; }
     .page-desc { font-size: 13px; margin-bottom: 16px; }
 
     /* Angka utama: dua per baris */
-    .stat { flex: 1 1 45%; padding: 14px 14px; }
+    .stats { gap: 10px; }
+    .stat { flex: 1 1 calc(50% - 5px); padding: 14px 14px 14px 18px; }
     .stat-value { font-size: 20px; }
+    .topbar { padding: 10px 14px; }
+    [data-testid="stVegaLiteChart"],
+    [data-testid="stArrowVegaLiteChart"] { padding: 8px; }
 
     .row { grid-template-columns: 1fr; gap: 2px; padding: 11px 0; }
 
     [data-testid="stForm"] { padding: 16px; }
-    .login-title { margin-top: 4vh; font-size: 22px; }
+    .login-mark { margin-top: 4vh; }
+    .login-title { font-size: 22px; }
 
     /* -------------------------------------------------
        SIDEBAR DI HP: rel ikon tetap terlihat di kiri,
@@ -634,7 +678,7 @@ hr { border-color: var(--line) !important; margin: 28px 0 !important; }
 
 /* HP kecil */
 @media (max-width: 400px) {
-    .block-container { padding: 3rem 0.7rem 2.5rem 4.2rem; }
+    .block-container { padding: 3rem 0.7rem 2.5rem 0.7rem; }
     .stat-value { font-size: 18px; }
     .stat-label { font-size: 12px; }
 }
@@ -741,10 +785,20 @@ def grafik_batang(seri, judul_nilai, format_nilai):
         text=alt.Text("Nilai:Q", format=format_nilai)
     )
 
-    st.altair_chart(
-        (batang + angka).properties(height=alt.Step(36)),
-        use_container_width=True
+    grafik = (
+        (batang + angka)
+        .properties(height=alt.Step(36))
+        .configure_view(strokeWidth=0)
+        .configure_axis(
+            labelColor="#62736A",
+            titleColor="#62736A",
+            gridColor="#E3F8EA",
+            domainColor="#D6EEDD",
+            tickColor="#D6EEDD"
+        )
     )
+
+    st.altair_chart(grafik, use_container_width=True)
 
 
 # =====================================================
@@ -767,6 +821,16 @@ if not st.session_state.login:
     with tengah:
 
         st.markdown(
+            "<div class='login-mark'>"
+            "<svg viewBox='0 0 24 24' width='30' height='30' "
+            "fill='#FFFFFF' xmlns='http://www.w3.org/2000/svg'>"
+            "<path d='M12 5.5c-1.2-1.1-2.6-1.5-4-1.5-2.3 0-4 1.8-4 4.4 "
+            "0 2 .8 3.4 1.4 5.2.6 1.8.7 3.7 1.1 5.1.3 1 1 1.8 1.9 1.8 "
+            "1.2 0 1.6-1.1 1.9-2.4.3-1.4.6-2.9 1.7-2.9s1.4 1.5 1.7 2.9"
+            "c.3 1.3.7 2.4 1.9 2.4.9 0 1.6-.8 1.9-1.8.4-1.4.5-3.3 "
+            "1.1-5.1.6-1.8 1.4-3.2 1.4-5.2C20 5.8 18.3 4 16 4"
+            "c-1.4 0-2.8.4-4 1.5z'/>"
+            "</svg></div>"
             "<div class='login-title'>Login Dashboard</div>"
             "<div class='login-sub'>"
             "Klasifikasi Tindakan Perawatan Gigi"
@@ -829,6 +893,18 @@ if not st.session_state.login:
 # =====================================================
 
 else:
+    # Ruang untuk rel ikon sidebar di HP (hanya setelah login)
+    st.markdown("""
+    <style>
+    @media (max-width: 768px) {
+        .block-container { padding-left: 4.4rem !important; }
+    }
+    @media (max-width: 400px) {
+        .block-container { padding-left: 4.2rem !important; }
+    }
+    </style>
+    """, unsafe_allow_html=True)
+
     # -------------------------------------------------
     # SIDEBAR
     # -------------------------------------------------
