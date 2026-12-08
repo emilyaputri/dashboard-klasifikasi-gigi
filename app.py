@@ -1,6 +1,6 @@
 import streamlit as st
-import streamlit.components.v1 as components
 import json
+import textwrap
 import pandas as pd
 import altair as alt
 from html import escape
@@ -14,7 +14,7 @@ st.set_page_config(
     page_title="Dashboard Klasifikasi Perawatan Gigi",
     page_icon=":material/dentistry:",
     layout="wide",
-    initial_sidebar_state="auto"   # HP: sidebar tertutup, desktop: terbuka
+    initial_sidebar_state="expanded"
 )
 
 # =====================================================
@@ -536,7 +536,7 @@ hr { border-color: var(--line) !important; margin: 28px 0 !important; }
 
 /* Tablet dan HP: kolom ditumpuk ke bawah */
 @media (max-width: 768px) {
-    .block-container { padding: 3rem 1.1rem 3rem 1.1rem; }
+    .block-container { padding: 3rem 0.9rem 3rem 4.4rem; }
 
     [data-testid="stHorizontalBlock"] {
         flex-wrap: wrap !important;
@@ -549,11 +549,6 @@ hr { border-color: var(--line) !important; margin: 28px 0 !important; }
         width: 100% !important;
     }
 
-    /* Sidebar menutupi layar sebagian, jangan melebihi lebar HP */
-    [data-testid="stSidebar"] {
-        max-width: 86vw;
-    }
-
     h1 { font-size: 22px !important; }
     h2 { font-size: 18px !important; }
     h3 { font-size: 15px !important; }
@@ -564,19 +559,83 @@ hr { border-color: var(--line) !important; margin: 28px 0 !important; }
     .page-desc { font-size: 13px; margin-bottom: 16px; }
 
     /* Angka utama: dua per baris */
-    .stat { flex: 1 1 45%; padding: 14px 16px; }
-    .stat-value { font-size: 22px; }
+    .stat { flex: 1 1 45%; padding: 14px 14px; }
+    .stat-value { font-size: 20px; }
 
     .row { grid-template-columns: 1fr; gap: 2px; padding: 11px 0; }
 
     [data-testid="stForm"] { padding: 16px; }
     .login-title { margin-top: 4vh; font-size: 22px; }
+
+    /* -------------------------------------------------
+       SIDEBAR DI HP: rel ikon tetap terlihat di kiri,
+       tidak menutupi isi halaman
+       ------------------------------------------------- */
+    [data-testid="stSidebar"] {
+        position: fixed !important;
+        top: 0; left: 0; bottom: 0;
+        height: 100vh !important;
+        width: 56px !important;
+        min-width: 56px !important;
+        max-width: 56px !important;
+        transform: none !important;
+        margin-left: 0 !important;
+        visibility: visible !important;
+        z-index: 999;
+        overflow: hidden;
+    }
+    [data-testid="stSidebar"] > div:first-child { width: 56px !important; }
+    [data-testid="stSidebarContent"] {
+        padding: 0.5rem 0.3rem 1rem 0.3rem;
+        overflow-y: auto;
+        overflow-x: hidden;
+    }
+
+    /* Tombol buka/tutup tidak diperlukan lagi */
+    [data-testid="stSidebarCollapseButton"],
+    [data-testid="stSidebarHeader"],
+    [data-testid="stExpandSidebarButton"],
+    [data-testid="collapsedControl"] { display: none !important; }
+
+    /* Teks disembunyikan, ikon saja */
+    [data-testid="stSidebar"] .side-label,
+    [data-testid="stSidebar"] .side-foot,
+    [data-testid="stSidebar"] .brand > div:last-child,
+    [data-testid="stSidebar"] .user-card > div:last-child { display: none; }
+
+    [data-testid="stSidebar"] hr { margin: 10px 4px !important; }
+
+    .brand { justify-content: center; padding: 6px 0 2px 0; }
+    .brand-mark { width: 40px; height: 40px; flex: 0 0 40px; }
+
+    [data-testid="stSidebar"] [class*="st-key-nav_"] button,
+    [data-testid="stSidebar"] .st-key-logout button {
+        min-height: 44px;
+        padding: 0;
+        justify-content: center;
+    }
+    [data-testid="stSidebar"] [class*="st-key-nav_"] button > div,
+    [data-testid="stSidebar"] .st-key-logout button > div {
+        justify-content: center;
+        gap: 0;
+    }
+    [data-testid="stSidebar"] [class*="st-key-nav_"] button p,
+    [data-testid="stSidebar"] .st-key-logout button p { display: none; }
+    [data-testid="stSidebar"] [class*="st-key-nav_"] button[kind="primary"] {
+        box-shadow: inset 3px 0 0 var(--mustard);
+    }
+
+    .user-card {
+        justify-content: center;
+        padding: 8px 0;
+        background: transparent;
+    }
 }
 
 /* HP kecil */
 @media (max-width: 400px) {
-    .block-container { padding: 3rem 0.8rem 2.5rem 0.8rem; }
-    .stat-value { font-size: 20px; }
+    .block-container { padding: 3rem 0.7rem 2.5rem 4.2rem; }
+    .stat-value { font-size: 18px; }
     .stat-label { font-size: 12px; }
 }
 
@@ -637,7 +696,11 @@ def grafik_batang(seri, judul_nilai, format_nilai):
 
     data = pd.DataFrame(
         {
-            "Label": seri.index.astype(str),
+            "Asli": seri.index.astype(str),
+            "Label": [
+                "\n".join(textwrap.wrap(str(x), 20)) or str(x)
+                for x in seri.index
+            ],
             "Nilai": seri.values
         }
     )
@@ -647,8 +710,8 @@ def grafik_batang(seri, judul_nilai, format_nilai):
             "Label:N",
             sort=None,
             title=None,
-            # label dibatasi agar tidak memakan lebar layar HP
-            axis=alt.Axis(labelLimit=140, labelFontSize=11)
+            # label dibungkus (maks 20 huruf per baris) agar muat di HP
+            axis=alt.Axis(labelLimit=120, labelFontSize=11)
         ),
         x=alt.X(
             "Nilai:Q",
@@ -659,7 +722,7 @@ def grafik_batang(seri, judul_nilai, format_nilai):
             axis=alt.Axis(tickCount=4)
         ),
         tooltip=[
-            alt.Tooltip("Label:N", title="Kategori"),
+            alt.Tooltip("Asli:N", title="Kategori"),
             alt.Tooltip(
                 "Nilai:Q",
                 title=judul_nilai,
@@ -681,42 +744,6 @@ def grafik_batang(seri, judul_nilai, format_nilai):
     st.altair_chart(
         (batang + angka).properties(height=alt.Step(36)),
         use_container_width=True
-    )
-
-
-def tutup_sidebar_di_hp():
-    """
-    Di HP, sidebar menutupi layar. Skrip kecil ini menutupnya
-    otomatis setelah menu dipilih. Dipasang sekali saja.
-    """
-
-    components.html(
-        """
-        <script>
-        (function () {
-            const p = window.parent;
-            if (!p || p.__navCloseAttached) return;
-            p.__navCloseAttached = true;
-
-            p.document.addEventListener("click", function (e) {
-                if (p.innerWidth > 768) return;
-                if (!e.target.closest('[class*="st-key-nav_"]')) return;
-
-                setTimeout(function () {
-                    const btn =
-                        p.document.querySelector(
-                            '[data-testid="stSidebarCollapseButton"] button'
-                        ) ||
-                        p.document.querySelector(
-                            '[data-testid="stSidebarCollapseButton"]'
-                        );
-                    if (btn) btn.click();
-                }, 150);
-            });
-        })();
-        </script>
-        """,
-        height=0
     )
 
 
@@ -856,6 +883,7 @@ else:
             nama,
             key=f"nav_{nomor}",
             icon=ikon,
+            help=nama,
             type=(
                 "primary"
                 if st.session_state.menu == nama
@@ -887,6 +915,7 @@ else:
         "Keluar (Logout)",
         key="logout",
         icon=":material/logout:",
+        help="Keluar (Logout)",
         use_container_width=True
     ):
 
@@ -898,9 +927,6 @@ else:
         "<div class='side-foot'>XGBoost + SMOTENC + SHAP</div>",
         unsafe_allow_html=True
     )
-
-    # Tutup sidebar otomatis di HP setelah memilih menu
-    tutup_sidebar_di_hp()
 
     # -------------------------------------------------
     # HEADER UTAMA
