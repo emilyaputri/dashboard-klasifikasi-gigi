@@ -569,6 +569,8 @@ hr { border-color: var(--line) !important; margin: 28px 0 !important; }
     }
 }
 
+.st-key-hamburger, .st-key-scrim { display: none; }
+
 /* Tablet: ruang tepi lebih kecil */
 @media (max-width: 1024px) {
     .block-container { padding: 2.4rem 1.5rem 3rem 1.5rem; }
@@ -613,68 +615,92 @@ hr { border-color: var(--line) !important; margin: 28px 0 !important; }
     .login-title { font-size: 22px; }
 
     /* -------------------------------------------------
-       SIDEBAR DI HP: rel ikon tetap terlihat di kiri,
-       tidak menutupi isi halaman
+       SIDEBAR DI HP: drawer dari kiri.
+       Tertutup = di luar layar, isi halaman selebar layar.
        ------------------------------------------------- */
     [data-testid="stSidebar"] {
         position: fixed !important;
         top: 0; left: 0; bottom: 0;
         height: 100vh !important;
-        width: 56px !important;
-        min-width: 56px !important;
-        max-width: 56px !important;
-        transform: none !important;
-        margin-left: 0 !important;
-        visibility: visible !important;
-        z-index: 999;
+        height: 100dvh !important;
+        width: min(300px, 84vw) !important;
+        min-width: min(300px, 84vw) !important;
+        max-width: min(300px, 84vw) !important;
+        transform: translateX(-105%) !important;
+        visibility: hidden !important;
+        transition: transform 0.25s ease, visibility 0s linear 0.25s;
+        z-index: 1000001;
         overflow: hidden;
     }
-    [data-testid="stSidebar"] > div:first-child { width: 56px !important; }
+    [data-testid="stSidebar"] > div:first-child { width: 100% !important; }
     [data-testid="stSidebarContent"] {
-        padding: 0.5rem 0.3rem 1rem 0.3rem;
         overflow-y: auto;
         overflow-x: hidden;
+        padding-bottom: 2rem;
     }
 
-    /* Tombol buka/tutup tidak diperlukan lagi */
+    /* Tombol bawaan Streamlit untuk buka/tutup tidak dipakai di HP */
     [data-testid="stSidebarCollapseButton"],
     [data-testid="stSidebarHeader"],
     [data-testid="stExpandSidebarButton"],
     [data-testid="collapsedControl"] { display: none !important; }
 
-    /* Teks disembunyikan, ikon saja */
-    [data-testid="stSidebar"] .side-label,
-    [data-testid="stSidebar"] .side-foot,
-    [data-testid="stSidebar"] .brand > div:last-child,
-    [data-testid="stSidebar"] .user-card > div:last-child { display: none; }
+    /* Header transparan jangan menghalangi ketukan */
+    [data-testid="stHeader"] { pointer-events: none; }
+    [data-testid="stToolbar"] { pointer-events: auto; }
 
-    [data-testid="stSidebar"] hr { margin: 10px 4px !important; }
-
-    .brand { justify-content: center; padding: 6px 0 2px 0; }
-    .brand-mark { width: 40px; height: 40px; flex: 0 0 40px; }
-
-    [data-testid="stSidebar"] [class*="st-key-nav_"] button,
-    [data-testid="stSidebar"] .st-key-logout button {
+    /* Tombol hamburger melayang di kiri atas */
+    .st-key-hamburger {
+        display: block;
+        position: fixed;
+        top: 10px; left: 10px;
+        width: 44px !important;
+        z-index: 999999;
+    }
+    .st-key-hamburger button {
+        width: 44px;
+        height: 44px;
         min-height: 44px;
         padding: 0;
         justify-content: center;
+        background: var(--white);
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        box-shadow: var(--shadow);
+        color: var(--forest);
     }
-    [data-testid="stSidebar"] [class*="st-key-nav_"] button > div,
-    [data-testid="stSidebar"] .st-key-logout button > div {
-        justify-content: center;
-        gap: 0;
-    }
-    [data-testid="stSidebar"] [class*="st-key-nav_"] button p,
-    [data-testid="stSidebar"] .st-key-logout button p { display: none; }
-    [data-testid="stSidebar"] [class*="st-key-nav_"] button[kind="primary"] {
-        box-shadow: inset 3px 0 0 var(--mustard);
-    }
+    .st-key-hamburger button p { display: none; }
+    .st-key-hamburger button span,
+    .st-key-hamburger button svg { color: var(--forest); }
 
-    .user-card {
-        justify-content: center;
-        padding: 8px 0;
-        background: transparent;
+    /* Latar gelap di belakang drawer; ketuk untuk menutup */
+    .st-key-scrim {
+        display: block;
+        position: fixed;
+        inset: 0;
+        width: 100vw !important;
+        height: 100vh;
+        height: 100dvh;
+        margin: 0;
+        z-index: 1000000;
+        background: rgba(11, 30, 20, 0.55);
+        animation: scrim-in 0.2s ease;
     }
+    .st-key-scrim div { width: 100%; height: 100%; }
+    .st-key-scrim button {
+        width: 100%;
+        height: 100%;
+        min-height: 100%;
+        opacity: 0;
+        background: transparent;
+        border: 0;
+        border-radius: 0;
+        box-shadow: none;
+    }
+    @keyframes scrim-in { from { opacity: 0; } to { opacity: 1; } }
+
+    /* Beri ruang agar judul tidak tertutup tombol hamburger */
+    .block-container { padding-top: 4.4rem; }
 }
 
 /* HP kecil */
@@ -894,20 +920,8 @@ if not st.session_state.login:
 # =====================================================
 
 else:
-    # Ruang untuk rel ikon sidebar di HP (hanya setelah login)
-    st.markdown("""
-    <style>
-    @media (max-width: 768px) {
-        .block-container { padding-left: 4.4rem !important; }
-    }
-    @media (max-width: 400px) {
-        .block-container { padding-left: 4.2rem !important; }
-    }
-    </style>
-    """, unsafe_allow_html=True)
-
     # -------------------------------------------------
-    # SIDEBAR
+    # DRAWER MENU DI HP
     # -------------------------------------------------
 
     if "menu" not in st.session_state:
@@ -921,74 +935,54 @@ else:
     def pilih_menu(nama):
 
         st.session_state.menu = nama
-        st.session_state.sidebar_hp = False   # tutup otomatis di HP
+        st.session_state.sidebar_hp = False   # tutup otomatis
 
-    def ganti_sidebar_hp():
+    def buka_sidebar_hp():
 
-        st.session_state.sidebar_hp = not st.session_state.sidebar_hp
+        st.session_state.sidebar_hp = True
 
-    # Di HP: saat dibuka, sidebar melebar menutupi sebagian layar
-    # (melayang di atas isi), tanpa menggeser atau mengubah isi halaman.
+    def tutup_sidebar_hp():
+
+        st.session_state.sidebar_hp = False
+
     if st.session_state.sidebar_hp:
 
+        # Drawer terbuka: geser masuk + latar gelap (ketuk untuk menutup)
         st.markdown("""
         <style>
         @media (max-width: 768px) {
-            [data-testid="stSidebar"],
-            [data-testid="stSidebar"] > div:first-child {
-                width: min(280px, 82vw) !important;
-                min-width: min(280px, 82vw) !important;
-                max-width: min(280px, 82vw) !important;
-            }
             [data-testid="stSidebar"] {
-                box-shadow: 8px 0 28px rgba(0,0,0,0.28);
-            }
-            [data-testid="stSidebarContent"] {
-                padding: 0.5rem 0.9rem 1.2rem 0.9rem;
-            }
-            [data-testid="stSidebar"] .side-label,
-            [data-testid="stSidebar"] .side-foot,
-            [data-testid="stSidebar"] .brand > div:last-child,
-            [data-testid="stSidebar"] .user-card > div:last-child {
-                display: block;
-            }
-            [data-testid="stSidebar"] .brand { justify-content: flex-start; }
-            [data-testid="stSidebar"] .brand-mark {
-                width: 44px; height: 44px; flex: 0 0 44px;
-            }
-            [data-testid="stSidebar"] .user-card {
-                justify-content: flex-start;
-                padding: 12px;
-                background: var(--forest-dark);
-            }
-            [data-testid="stSidebar"] [class*="st-key-nav_"] button,
-            [data-testid="stSidebar"] .st-key-logout button {
-                padding: 8px 14px;
-                justify-content: flex-start;
-            }
-            [data-testid="stSidebar"] [class*="st-key-nav_"] button > div,
-            [data-testid="stSidebar"] .st-key-logout button > div {
-                justify-content: flex-start;
-                gap: 10px;
-            }
-            [data-testid="stSidebar"] [class*="st-key-nav_"] button p,
-            [data-testid="stSidebar"] .st-key-logout button p {
-                display: block;
+                transform: none !important;
+                visibility: visible !important;
+                box-shadow: 8px 0 28px rgba(0,0,0,0.35);
+                transition: transform 0.25s ease, visibility 0s;
             }
         }
         </style>
         """, unsafe_allow_html=True)
 
+        st.button(
+            "Tutup menu",
+            key="scrim",
+            on_click=tutup_sidebar_hp
+        )
+
+    else:
+
+        st.button(
+            "Menu",
+            key="hamburger",
+            icon=":material/menu:",
+            help="Buka menu",
+            on_click=buka_sidebar_hp
+        )
+
+    # Tombol tutup di dalam drawer (tidak tampil di laptop)
     st.sidebar.button(
-        "Tutup menu" if st.session_state.sidebar_hp else "Menu",
+        "Tutup menu",
         key="nav_toggle",
-        icon=(
-            ":material/close:"
-            if st.session_state.sidebar_hp
-            else ":material/menu:"
-        ),
-        help="Buka atau tutup menu",
-        on_click=ganti_sidebar_hp,
+        icon=":material/close:",
+        on_click=tutup_sidebar_hp,
         use_container_width=True
     )
 
