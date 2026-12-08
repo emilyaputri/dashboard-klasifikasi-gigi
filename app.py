@@ -562,6 +562,7 @@ hr { border-color: var(--line) !important; margin: 28px 0 !important; }
 
 /* Desktop: lebar sidebar tetap */
 @media (min-width: 769px) {
+    .st-key-nav_toggle { display: none; }
     [data-testid="stSidebar"] {
         min-width: 280px;
         max-width: 280px;
@@ -909,6 +910,88 @@ else:
     # SIDEBAR
     # -------------------------------------------------
 
+    if "menu" not in st.session_state:
+
+        st.session_state.menu = "Dashboard"
+
+    if "sidebar_hp" not in st.session_state:
+
+        st.session_state.sidebar_hp = False
+
+    def pilih_menu(nama):
+
+        st.session_state.menu = nama
+        st.session_state.sidebar_hp = False   # tutup otomatis di HP
+
+    def ganti_sidebar_hp():
+
+        st.session_state.sidebar_hp = not st.session_state.sidebar_hp
+
+    # Di HP: saat dibuka, sidebar melebar menutupi sebagian layar
+    # (melayang di atas isi), tanpa menggeser atau mengubah isi halaman.
+    if st.session_state.sidebar_hp:
+
+        st.markdown("""
+        <style>
+        @media (max-width: 768px) {
+            [data-testid="stSidebar"],
+            [data-testid="stSidebar"] > div:first-child {
+                width: min(280px, 82vw) !important;
+                min-width: min(280px, 82vw) !important;
+                max-width: min(280px, 82vw) !important;
+            }
+            [data-testid="stSidebar"] {
+                box-shadow: 8px 0 28px rgba(0,0,0,0.28);
+            }
+            [data-testid="stSidebarContent"] {
+                padding: 0.5rem 0.9rem 1.2rem 0.9rem;
+            }
+            [data-testid="stSidebar"] .side-label,
+            [data-testid="stSidebar"] .side-foot,
+            [data-testid="stSidebar"] .brand > div:last-child,
+            [data-testid="stSidebar"] .user-card > div:last-child {
+                display: block;
+            }
+            [data-testid="stSidebar"] .brand { justify-content: flex-start; }
+            [data-testid="stSidebar"] .brand-mark {
+                width: 44px; height: 44px; flex: 0 0 44px;
+            }
+            [data-testid="stSidebar"] .user-card {
+                justify-content: flex-start;
+                padding: 12px;
+                background: var(--forest-dark);
+            }
+            [data-testid="stSidebar"] [class*="st-key-nav_"] button,
+            [data-testid="stSidebar"] .st-key-logout button {
+                padding: 8px 14px;
+                justify-content: flex-start;
+            }
+            [data-testid="stSidebar"] [class*="st-key-nav_"] button > div,
+            [data-testid="stSidebar"] .st-key-logout button > div {
+                justify-content: flex-start;
+                gap: 10px;
+            }
+            [data-testid="stSidebar"] [class*="st-key-nav_"] button p,
+            [data-testid="stSidebar"] .st-key-logout button p {
+                display: block;
+            }
+        }
+        </style>
+        """, unsafe_allow_html=True)
+
+    st.sidebar.button(
+        "Tutup menu" if st.session_state.sidebar_hp else "Menu",
+        key="nav_toggle",
+        icon=(
+            ":material/close:"
+            if st.session_state.sidebar_hp
+            else ":material/menu:"
+        ),
+        help="Buka atau tutup menu",
+        on_click=ganti_sidebar_hp,
+        use_container_width=True
+    )
+
     st.sidebar.markdown(
         "<div class='brand'>"
         "<div class='brand-mark'>"
@@ -944,14 +1027,6 @@ else:
         "Interpretasi SHAP": ":material/insights:",
         "Hasil Klasifikasi": ":material/table_rows:"
     }
-
-    if "menu" not in st.session_state:
-
-        st.session_state.menu = "Dashboard"
-
-    def pilih_menu(nama):
-
-        st.session_state.menu = nama
 
     for nomor, (nama, ikon) in enumerate(ikon_menu.items()):
 
@@ -997,6 +1072,7 @@ else:
 
         st.session_state.login = False
         st.session_state.menu = "Dashboard"
+        st.session_state.sidebar_hp = False
         st.rerun()
 
     st.sidebar.markdown(
